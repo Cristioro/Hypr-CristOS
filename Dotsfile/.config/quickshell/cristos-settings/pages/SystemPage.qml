@@ -79,7 +79,7 @@ Flickable {
             ActionRow {
                 theme: page.theme
                 glyph: "󰚰"
-                label: "Actualizar sistema (paru -Syu)"
+                label: "Actualizar sistema"
                 onClicked: page.core.runExternal(["system", "update"])
             }
 

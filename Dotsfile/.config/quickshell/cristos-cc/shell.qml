@@ -19,6 +19,7 @@ ShellRoot {
     property var history: []
     property int unread: 0
     property var toastEntry: null
+    property real rustViewUntil: 0
     readonly property var focusedScreen: {
         const monitor = Hyprland.focusedMonitor;
         if (monitor)
@@ -39,7 +40,7 @@ ShellRoot {
     }
 
     Theme { id: pal }
-    Core { id: core; panelVisible: shell.panelOpen && shell.tab === "controls" }
+    Core { id: core; panelVisible: shell.panelOpen && (shell.tab === "controls" || shell.tab === "mixer") }
     Connections {
         target: core
         function onMenuLaunched() { shell.panelOpen = false; }
@@ -96,6 +97,48 @@ ShellRoot {
         dnd = value;
         if (value) { toastEntry = null; toastTimer.stop(); }
     }
+    function readingNotifications() {
+        return (panelOpen && tab === "notifications") || Date.now() < rustViewUntil;
+    }
+    function rustSnapshot() {
+        if (Date.now() >= rustViewUntil) {
+            toastEntry = null;
+            toastTimer.stop();
+        }
+        // Evaluate the deadline on receipt even if Qt suspends animation timers.
+        rustViewUntil = Date.now() + 3500;
+        unread = 0;
+        const entries = history.map(entry => ({
+            id: entry.id,
+            app: entry.app,
+            icon: String(entry.icon || ""),
+            image: String(entry.image || ""),
+            title: entry.title,
+            body: entry.body,
+            time: entry.time,
+            actions: entry.live && entry.notification
+                ? Array.from(entry.notification.actions, action => ({
+                    identifier: action.identifier, text: action.text || "Abrir"
+                }))
+                : []
+        }));
+        return JSON.stringify({dnd: dnd, entries: entries});
+    }
+    function endRustView() {
+        rustViewUntil = 0;
+    }
+    function invokeRustAction(id, identifier) {
+        const entry = history.find(item => item.id === id);
+        if (!entry || !entry.live || !entry.notification)
+            return false;
+        for (const action of entry.notification.actions) {
+            if (action.identifier === identifier) {
+                action.invoke();
+                return true;
+            }
+        }
+        return false;
+    }
 
     IpcHandler {
         target: "notifications"
@@ -105,8 +148,14 @@ ShellRoot {
         function dismiss(id: int): void { shell.remove(id); }
         function openNotifications(): void { shell.openTab("notifications"); }
         function controls(): void { shell.openTab("controls"); }
+        function mixer(): void { shell.openTab("mixer"); }
         function toggleControls(): void { shell.toggleTab("controls"); }
         function toggleNotifications(): void { shell.toggleTab("notifications"); }
+        function rustViewSnapshot(): string { return shell.rustSnapshot(); }
+        function rustEndView(): void { shell.endRustView(); }
+        function rustAction(id: int, identifier: string): bool {
+            return shell.invokeRustAction(id, identifier);
+        }
         function json(): string {
             return JSON.stringify({dnd: shell.dnd, count: shell.history.length, unread: shell.unread});
         }
@@ -149,9 +198,10 @@ ShellRoot {
             notification.appNameChanged.connect(() => shell.refreshEntry(notification));
             notification.appIconChanged.connect(() => shell.refreshEntry(notification));
             notification.actionsChanged.connect(() => shell.refreshEntry(notification));
-            if (!replacing && !(shell.panelOpen && shell.tab === "notifications"))
+            const reading = shell.readingNotifications();
+            if (!replacing && !reading)
                 shell.unread = Math.min(100, shell.unread + 1);
-            if (!shell.dnd && !(shell.panelOpen && shell.tab === "notifications")) {
+            if (!shell.dnd && !reading) {
                 shell.toastEntry = entry;
                 toastTimer.restart();
             }
@@ -208,11 +258,11 @@ ShellRoot {
                         Layout.fillWidth: true
                         spacing: 2
                         Text {
-                            text: shell.tab === "controls" ? "Centro de control" : "Notificaciones"
+                            text: shell.tab === "controls" ? "Centro de control" : shell.tab === "mixer" ? "Mezclador de audio" : "Notificaciones"
                             color: pal.foreground; font.family: "Noto Sans"; font.pixelSize: 19; font.bold: true
                         }
                         Text {
-                            text: shell.tab === "controls" ? "Tu espacio, a tu manera" : "Actividad de esta sesión"
+                            text: shell.tab === "controls" ? "Tu espacio, a tu manera" : shell.tab === "mixer" ? "Control por aplicación" : "Actividad de esta sesión"
                             color: pal.foregroundMuted; font.family: "Noto Sans"; font.pixelSize: 11
                         }
                     }
@@ -230,7 +280,7 @@ ShellRoot {
                     RowLayout {
                         anchors.fill: parent; anchors.margins: 4; spacing: 4
                         Repeater {
-                            model: [{id: "controls", label: "Controles"}, {id: "notifications", label: "Notificaciones"}]
+                            model: [{id: "controls", label: "Controles"}, {id: "mixer", label: "Audio"}, {id: "notifications", label: "Notificaciones"}]
                             delegate: Rectangle {
                                 id: tabButton
                                 required property var modelData
@@ -295,6 +345,17 @@ ShellRoot {
                                         }
                                     }
                                     GlassSlider { theme: pal; value: core.volume; onReleased: v => core.setVolume(v) }
+                                    Rectangle {
+                                        Layout.fillWidth: true; implicitHeight: 32; radius: 9
+                                        color: mixerLink.containsMouse ? pal.surfaceHigh : Qt.rgba(pal.foreground.r, pal.foreground.g, pal.foreground.b, 0.04)
+                                        RowLayout {
+                                            anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9
+                                            Text { text: "󰕾"; font.family: pal.fontFamily; font.pixelSize: 15; color: pal.primary }
+                                            Text { text: "Mezclador por aplicación"; font.family: "Noto Sans"; font.pixelSize: 11; color: pal.foreground; Layout.fillWidth: true }
+                                            Text { text: "›"; color: pal.foregroundMuted; font.pixelSize: 15 }
+                                        }
+                                        MouseArea { id: mixerLink; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: shell.openTab("mixer") }
+                                    }
                                     RowLayout {
                                         Layout.fillWidth: true; Layout.topMargin: 8
                                         Text { text: "󰃠"; font.family: pal.fontFamily; font.pixelSize: 18; color: pal.primary }
@@ -331,6 +392,14 @@ ShellRoot {
                                 }
                             }
                         }
+                    }
+
+                    Mixer {
+                        anchors.fill: parent
+                        visible: shell.tab === "mixer"
+                        active: shell.panelOpen && shell.tab === "mixer"
+                        theme: pal
+                        core: core
                     }
 
                     ColumnLayout {

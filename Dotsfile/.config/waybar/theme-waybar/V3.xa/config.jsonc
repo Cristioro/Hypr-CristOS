@@ -161,10 +161,8 @@
     "format": "︱",
   },
   "custom/gamemode": {
-    "exec": "test -f ~/.cache/hypr_gamemode && echo '{\"text\":\"\"}' || echo '{\"text\":\"\"}'",
-    "on-click": "test -f ~/.cache/hypr_gamemode && (rm ~/.cache/hypr_gamemode && hyprctl keyword animations:enabled 1 && hyprctl keyword decoration:blur:enabled 1) || (touch ~/.cache/hypr_gamemode && hyprctl keyword animations:enabled 0 && hyprctl keyword decoration:blur:enabled 0)",
-    "interval": 1,
-    "return-type": "json",
+    "format": "",
+    "on-click": "~/.config/hypr/scripts/game-mode.sh",
     "tooltip": true,
     "tooltip-format": "GameMode"
   },
@@ -197,7 +195,7 @@
 	  	"chromium": "",
 	  	"default": "",
 	  	"firefox": "",
-	  	"kdeconnect": "",
+	  	"kdeconnect": "󰄡",
 	  	"mopidy": "",
 	  	"mpv": "󰐹",
 	  	"spotify": "󰎆",

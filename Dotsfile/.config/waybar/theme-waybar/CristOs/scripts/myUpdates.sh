@@ -1,4 +1,10 @@
 #!/bin/bash
+if command -v emerge >/dev/null 2>&1; then
+    updates=$("$HOME/.config/hypr/scripts/system-update.sh" count) || exit 0
+    [ "$updates" -eq 0 ] || printf ' (%s)\n' "$updates"
+    exit 0
+fi
+
 format() {
     if [ "$1" -eq 0 ]; then
         echo '-'

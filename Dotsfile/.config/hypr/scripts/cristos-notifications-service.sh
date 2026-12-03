@@ -13,6 +13,7 @@ start_fallback() {
         # Fuera del cgroup del servicio averiado; systemd no debe matarlo
         # cuando marque cristos-notifications.service como fallido.
         systemd-run --user --collect --unit="cristos-mako-fallback-$$" \
+            --setenv="DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}" \
             -- "$(command -v mako)" >/dev/null 2>&1 || return 1
         if [ "${mako_dnd:-off}" = on ]; then
             for _ in {1..20}; do

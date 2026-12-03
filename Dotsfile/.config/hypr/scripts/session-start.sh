@@ -11,7 +11,7 @@ RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
 HOME_DIR="${HOME:?}"
 
 # systemd arranca con un PATH mínimo; añade lo instalado por el usuario.
-export PATH="$HOME_DIR/.local/bin:$HOME_DIR/.local/opt/waybar-0.16/usr/bin:$HOME_DIR/.cargo/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PATH="$HOME_DIR/bin:$HOME_DIR/.local/bin:$HOME_DIR/.cargo/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 # Scripts indicadores de Omarchy portados para los temas de Waybar.
 export OMARCHY_PATH="$HOME_DIR/.config/waybar/omarchy"
@@ -87,10 +87,12 @@ fi
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
 export XDG_SESSION_DESKTOP="Hyprland"
 export XDG_CURRENT_DESKTOP="Hyprland"
+export XDG_DESKTOP_PORTAL_DIR="$HOME_DIR/.local/share/xdg-desktop-portal/portals"
 
 # start_once NOMBRE COMANDO... — no relanza si el proceso ya existe.
 start_once() {
   local name="$1"; shift
+  have "$1" || return 0
   pgrep -x "$name" >/dev/null 2>&1 && return 0
   if have setsid; then
     setsid -f "$@" >/dev/null 2>&1 9>&-
@@ -103,6 +105,7 @@ start_once() {
 # start_cmd PATRÓN COMANDO... — para procesos cuyo argv no coincide con -x.
 start_cmd() {
   local pattern="$1"; shift
+  have "$1" || return 0
   pgrep -f "$pattern" >/dev/null 2>&1 && return 0
   if have setsid; then
     setsid -f "$@" >/dev/null 2>&1 9>&-
@@ -127,14 +130,18 @@ elif [ -n "$marker" ]; then
 fi
 
 # Portapapeles
-start_cmd 'wl-paste --type text'  wl-paste --type text  --watch cliphist store
-start_cmd 'wl-paste --type image' wl-paste --type image --watch cliphist store
+if have cliphist; then
+  start_cmd 'wl-paste --type text'  wl-paste --type text  --watch cliphist store
+  start_cmd 'wl-paste --type image' wl-paste --type image --watch cliphist store
+fi
 
 # Shell
 # Waybar: log a archivo (bar-switch.sh usa el mismo) y reintento si muere en
 # el primer instante del login (display aún asentándose).
 start_waybar() {
   local attempt i
+  pgrep -x waybar >/dev/null 2>&1 && return 0
+  waybar --version >>"$HOME_DIR/.config/waybar/.waybar.log" 2>&1 || return 1
   for attempt in 1 2 3; do
     pgrep -x waybar >/dev/null 2>&1 && return 0
     if have setsid; then
@@ -151,35 +158,50 @@ start_waybar() {
 }
 start_waybar
 start_once hypridle        hypridle
-start_once swayosd-server  swayosd-server --style "$HOME_DIR/.config/swayosd/style.css" --duration 1200 --top-margin 0.85
+start_once swayosd-server  swayosd-server --style "$HOME_DIR/.config/swayosd/style.css" --top-margin 0.85
 start_once nm-applet       nm-applet --indicator
 # El daemon del scroll sobrevive al cierre de sesión (no es cliente Wayland).
 # Si es de una sesión anterior, su HYPRLAND_INSTANCE_SIGNATURE ya no existe y
 # hyprctl falla: lo matamos para que arranque uno nuevo con la firma actual.
 kill_stale_scroll_daemon() {
   local pid sig
-  for pid in $(pgrep -f 'ws-scroll-daemon' 2>/dev/null); do
+  for pid in $(pgrep -f '[/]ws-scroll-daemon\.py([[:space:]]|$)' 2>/dev/null); do
     sig="$(tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null \
       | sed -n 's/^HYPRLAND_INSTANCE_SIGNATURE=//p' | head -1)"
-    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ "$sig" != "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
-      kill "$pid" 2>/dev/null || true
+    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ "$sig" != "$HYPRLAND_INSTANCE_SIGNATURE" ] &&
+       kill "$pid" 2>/dev/null; then
+      # start_cmd no arranca otro proceso mientras el anterior siga vivo.
+      timeout 5s pidwait --pid "$pid" >/dev/null 2>&1 || true
     fi
   done
 }
 kill_stale_scroll_daemon
-start_cmd  'ws-scroll-daemon' "$HOME_DIR/.local/bin/ws-scroll-daemon"
+start_cmd '[/]ws-scroll-daemon\.py([[:space:]]|$)' ws-scroll-daemon
 
 # Entorno DBus/systemd (incluye la sesión real para que polkit no rechace
 # al agente de autenticación por desajuste de sesiones).
 if have dbus-update-activation-environment; then
-  dbus-update-activation-environment --systemd \
-    HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY \
+  dbus-update-activation-environment \
+    PATH HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_DESKTOP_PORTAL_DIR \
     XDG_CURRENT_DESKTOP XDG_SESSION_ID XDG_SESSION_TYPE XDG_SESSION_DESKTOP \
+    XDG_DATA_DIRS APPIMAGE_EXTRACT_AND_RUN \
     >/dev/null 2>&1 || true
+fi
+systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE \
+  XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP \
+  XDG_DESKTOP_PORTAL_DIR XDG_DATA_DIRS APPIMAGE_EXTRACT_AND_RUN >/dev/null 2>&1 || true
+
+# También permite iniciar el panel en una sesión que usó dbus-run-session.
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+  (
+    umask 077
+    printf 'DBUS_SESSION_BUS_ADDRESS=%s\n' "$DBUS_SESSION_BUS_ADDRESS" \
+      >"$RUNTIME/hypr-cristos-notifications.env"
+  )
 fi
 
 # El servicio sustituye Mako solo si es su propietario y lo recupera si falla.
-if ! systemctl --user start cristos-notifications.service >/dev/null 2>&1; then
+if ! have quickshell || ! systemctl --user start cristos-notifications.service >/dev/null 2>&1; then
   start_once mako mako
 fi
 
@@ -192,20 +214,14 @@ if have gsettings; then
 fi
 
 # Wallpaper
-start_once awww-daemon awww-daemon
-
-if [ "$first_run" = "1" ]; then
-  # Espera a que Hyprland y awww estén listos (máx. ~6 s).
-  for _ in $(seq 1 20); do
-    hyprctl version >/dev/null 2>&1 && break
-    sleep 0.3
-  done
-  for _ in $(seq 1 20); do
-    [ -S "$RUNTIME/${WAYLAND_DISPLAY:-wayland-1}-awww-daemon.sock" ] && break
-    sleep 0.3
-  done
+if ! have awww || ! have awww-daemon; then
+  start_once hyprpaper hyprpaper
+elif [ "$first_run" = "1" ] || ! awww query >/dev/null 2>&1; then
+  start_once awww-daemon awww-daemon
   if [ -x "$HOME_DIR/.config/hypr/scripts/restore-wallpaper.sh" ]; then
-    "$HOME_DIR/.config/hypr/scripts/restore-wallpaper.sh" >/dev/null 2>&1 || true
+    if ! "$HOME_DIR/.config/hypr/scripts/restore-wallpaper.sh"; then
+      start_once hyprpaper hyprpaper
+    fi
   fi
 fi
 

@@ -36,7 +36,6 @@
   },
   
   "hyprland/workspaces": {
-	  "on-click": "activate",
         "format": "{icon}",
         "format-icons": {
           "default": "",
@@ -167,7 +166,7 @@
     "format": "",
     "exec": "~/.config/waybar/scripts/glassy-system.sh updates",
     "on-click": "~/.config/waybar/scripts/glassy-system.sh update-open",
-    "tooltip-format": "{text}\nCachyOS · clic para actualizar (paru)",
+    "tooltip-format": "{text}\nClic para actualizar el sistema",
     "signal": 7,
     "interval": 21600
   },

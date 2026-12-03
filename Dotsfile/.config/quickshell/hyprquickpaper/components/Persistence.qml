@@ -10,10 +10,6 @@ Item {
 
     signal ready(value: string);
 
-    function save(value) {
-        root.value = value;
-        file.setText(root.value);
-    }
     function load() {
         return value;
     }
@@ -22,6 +18,9 @@ Item {
         id: file
         blockLoading: true
         path: root.path
+        watchChanges: true
+
+        onFileChanged: reload()
 
         onPathChanged: {
             if (path !== "") {

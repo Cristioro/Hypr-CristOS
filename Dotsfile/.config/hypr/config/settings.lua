@@ -99,6 +99,13 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+  name = "cristos-cc-rust-blur",
+  match = { namespace = "cristos-cc-rust" },
+  blur = true,
+  ignore_alpha = 0.05,
+})
+
+hl.layer_rule({
   name = "cristos-cc-toast-blur",
   match = { namespace = "cristos-cc-toast" },
   blur = true,

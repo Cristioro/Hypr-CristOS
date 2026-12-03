@@ -11,7 +11,6 @@ ROFI_COLORS="$HOME/.config/rofi/colors.rasi"
 DEFAULT_WALL="$HOME/Pictures/Wallpapers/astralgrave_purple.png"
 WAYBAR_DIR="$HOME/.config/waybar"
 TRANSPARENCY_CONF="$HOME/.config/transparency.conf"
-NIGHTLIGHT_STATE="/tmp/hyprsunset_clicked_state"
 HYPR_DIR="$HOME/.config/hypr"
 
 MODE="dark"
@@ -82,7 +81,7 @@ clock_label() {
 }
 
 nightlight_state() {
-    [ "$(cat "$NIGHTLIGHT_STATE" 2>/dev/null || echo 0)" = "1" ] && echo "on" || echo "off"
+    bash "$HYPR_DIR/scripts/nightlight.sh" status
 }
 
 transparency_level() {
@@ -246,18 +245,10 @@ transparency_action() {
 # ----------------------------------------------------------------- pantalla
 display_action() {
     case "${1:-}" in
-        brightness-up) swayosd-client --brightness raise ;;
-        brightness-down) swayosd-client --brightness lower ;;
+        brightness-up) "$HYPR_DIR/scripts/brightness.sh" raise ;;
+        brightness-down) "$HYPR_DIR/scripts/brightness.sh" lower ;;
         nightlight)
-            if [ "$(nightlight_state)" = "on" ]; then
-                hyprctl hyprsunset identity >/dev/null 2>&1
-                echo 0 > "$NIGHTLIGHT_STATE"
-                notify "Luz nocturna" "Desactivada"
-            else
-                hyprctl hyprsunset temperature 4000 >/dev/null 2>&1
-                echo 1 > "$NIGHTLIGHT_STATE"
-                notify "Luz nocturna" "Activada (4000K)"
-            fi
+            bash "$HYPR_DIR/scripts/nightlight.sh" toggle || return 1
             pkill -RTMIN+8 -x waybar 2>/dev/null
             ;;
         caffeine) "$HYPR_DIR/scripts/caffeine.sh" toggle ;;
@@ -270,6 +261,7 @@ display_action() {
 # ------------------------------------------------------------------- audio
 audio_action() {
     case "${1:-}" in
+        output) quickshell ipc -c cristos-cc call notifications mixer ;;
         mixer) setsid -f pavucontrol ;;
         up) swayosd-client --output-volume raise ;;
         down) swayosd-client --output-volume lower ;;
@@ -279,7 +271,7 @@ audio_action() {
             ;;
         mute) swayosd-client --output-volume mute-toggle ;;
         mic-mute) swayosd-client --input-volume mute-toggle ;;
-        *) echo "uso: audio <mixer|up|down|set N|mute|mic-mute>" >&2; return 1 ;;
+        *) echo "uso: audio <output|mixer|up|down|set N|mute|mic-mute>" >&2; return 1 ;;
     esac
 }
 
@@ -329,7 +321,7 @@ system_action() {
         keybinds) setsid -f foot -e sh -c 'less -R "$HOME/.config/hypr/KEYBINDINGS-CristOS.md"' ;;
         fastfetch) setsid -f foot -e sh -c 'fastfetch; echo; read -rp "Enter para cerrar..."' ;;
         btop) setsid -f foot -e btop ;;
-        update) setsid -f foot -e paru -Syu ;;
+        update) setsid -f "$HYPR_DIR/scripts/system-update.sh" open ;;
         thumbs) bash "$HOME/.config/quickshell/hyprquickpaper/cache.sh" "$HOME/.config/quickshell/hyprquickpaper" >/dev/null 2>&1 ;;
         *) echo "uso: system <keybinds|fastfetch|btop|update|thumbs>" >&2; return 1 ;;
     esac
@@ -383,7 +375,7 @@ ACCIONES
   clock set <formato>       aplica un formato strftime y notifica
   transparency <t> <nivel>  t = waybar|rofi|both, nivel = 0-95
   display brightness-up|brightness-down|nightlight|caffeine|reload|displays
-  audio mixer|up|down|mute|mic-mute
+  audio output|mixer|up|down|set N|mute|mic-mute
   notifications dnd|dismiss-all|restore|restart
   network wifi|bluetooth|editor
   keyboard es|us

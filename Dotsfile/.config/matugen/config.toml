@@ -20,6 +20,10 @@ input_path = "~/.config/matugen/templates/hyprland.lua"
 output_path = "~/.config/hypr/config/colors.lua"
 post_hook = 'hyprctl reload'
 
+[templates.hyprlock]
+input_path = "~/.config/matugen/templates/hyprlock.conf"
+output_path = "~/.config/hypr/hyprlock/colors.conf"
+
 [templates.hyprquickpaper]
 input_path = "~/.config/matugen/templates/hyprquickpaper.json"
 output_path = "~/.config/quickshell/hyprquickpaper-copy/config.json"
@@ -32,12 +36,12 @@ output_path = "~/.config/quickshell/hyprquickpaper/colors.json"
 [templates.kitty]
 input_path = '~/.config/matugen/templates/kitty.conf'
 output_path = '~/.config/kitty/themes/Matugen.conf'
-post_hook = "kitty +kitten themes --reload-in=all Matugen"
+post_hook = "if pgrep -x kitty >/dev/null; then kitty +kitten themes --reload-in=all Matugen; fi"
 
 [templates.mako]
 input_path = '~/.config/matugen/templates/mako'
 output_path = '~/.config/mako/config'
-post_hook = 'makoctl reload'
+post_hook = 'makoctl reload >/dev/null 2>&1 || true'
 
 [templates.midnight_discord]
 input_path = "~/.config/matugen/templates/midnight.matugen.theme.css"
@@ -61,12 +65,12 @@ output_path = "~/.config/quickshell/cristos-settings/colors.json"
 [templates.waybar]
 input_path = '~/.config/matugen/templates/colors.css'
 output_path = '~/.config/waybar/colors.css'
-post_hook = 'pkill -SIGUSR2 waybar'
+post_hook = 'pkill -SIGUSR2 -x waybar || true'
 
 [templates.nvim]
 input_path = '~/.config/matugen/templates/colors_neopywal.vim'
 output_path = '~/.cache/wallust/colors_neopywal.vim'
-post_hook = 'pkill -SIGUSR1 nvim'
+post_hook = 'pkill -SIGUSR1 -x nvim || true'
 
 # VS Code matugen extension
 [templates.vscode-raw]

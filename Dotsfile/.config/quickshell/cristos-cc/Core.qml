@@ -88,7 +88,6 @@ Item {
 
     function setVolume(v) {
         root.volume = v;
-        root.muted = false;
         act(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", v + "%"]);
     }
 
@@ -110,11 +109,8 @@ Item {
     }
 
     function toggleNightlight() {
-        root.nightlight = !root.nightlight;
-        act(["bash", "-c",
-            "if [ \"$(cat /tmp/hyprsunset_clicked_state 2>/dev/null || echo 0)\" = 1 ]; then " +
-            "hyprctl hyprsunset identity >/dev/null 2>&1; echo 0 > /tmp/hyprsunset_clicked_state; " +
-            "else hyprctl hyprsunset temperature 4000 >/dev/null 2>&1; echo 1 > /tmp/hyprsunset_clicked_state; fi"]);
+        act(["bash", (Quickshell.env("HOME") || "") +
+             "/.config/hypr/scripts/nightlight.sh", "toggle"]);
     }
 
     Process {

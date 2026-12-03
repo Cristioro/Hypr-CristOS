@@ -86,8 +86,8 @@ hl.bind(mainMod .. " + SHIFT + F",   hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + ALT + F",     hl.dsp.window.fullscreen())
 
 -- Brillo (swayosd OSD)
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), { repeating = true, locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("swayosd-client --brightness raise"),  { repeating = true, locked = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness.sh lower"), { repeating = true, locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("~/.config/hypr/scripts/brightness.sh raise"), { repeating = true, locked = true })
 
 -- Capturas de pantalla (limpias, sin duplicados)
 hl.bind("Print",                   hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh region"),      { locked = true })
@@ -136,6 +136,7 @@ hl.bind(mainMod .. " + ALT + CAPS_LOCK", hl.dsp.exec_cmd([[
 
 -- Launchers / Paneles (Rofi)
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/.config/hypr/scripts/settings-gui.sh"))
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("~/.local/bin/cristos-cc-rust"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/launcher.sh"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("~/.config/rofi/clipboard/launcher.sh"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/rofi/clipboard/launcher.sh"))

@@ -17,24 +17,18 @@ case "${1:-}" in
     fi
     ;;
   updates)
-    command -v checkupdates >/dev/null 2>&1 || exit 0
-    updates=$(checkupdates 2>/dev/null) || exit 0
-    [ -n "$updates" ] || exit 0
-    count=$(printf '%s\n' "$updates" | wc -l)
+    count=$("$HOME/.config/hypr/scripts/system-update.sh" count) || exit 0
+    [ "$count" -gt 0 ] || exit 0
     printf '%s actualizaciones de repositorio disponibles\n' "$count"
     ;;
   update-open)
-    if command -v foot >/dev/null 2>&1 && command -v paru >/dev/null 2>&1; then
-      setsid -f foot -a cristos-update -e bash -c 'paru -Syu; printf "\nPulsa Enter para cerrar…"; read -r'
-    else
-      notify-send -a "Barra" "No se pudo abrir el actualizador" "Instala foot y paru."
-    fi
+    setsid -f "$HOME/.config/hypr/scripts/system-update.sh" open
     ;;
   idle-status)
     if "$HOME/.config/hypr/scripts/caffeine.sh" status 2>/dev/null | grep -qi '^Activada'; then
-      printf '%s\n' '{"text":"󱫖","tooltip":"Cafeína activada (inactividad desactivada)","class":"active"}'
+      printf '%s\n' '{"text":"󰅶","tooltip":"Cafeína activada · clic para desactivar","class":"active"}'
     else
-      printf '%s\n' '{"text":""}'
+      printf '%s\n' '{"text":"󰅶","tooltip":"Cafeína desactivada · clic para activar","class":"inactive"}'
     fi
     ;;
   dnd-status)

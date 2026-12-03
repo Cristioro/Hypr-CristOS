@@ -24,6 +24,13 @@ Flickable {
             theme: page.theme
             title: "Salida"
 
+            ActionRow {
+                theme: page.theme
+                glyph: "󰕾"
+                label: "Cambiar dispositivo de salida"
+                onClicked: page.core.runExternal(["audio", "output"])
+            }
+
             SliderRow {
                 theme: page.theme
                 label: "Volumen"

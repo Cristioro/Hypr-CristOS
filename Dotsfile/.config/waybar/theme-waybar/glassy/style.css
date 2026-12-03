@@ -154,6 +154,13 @@ window#waybar {
     margin: 0 5px;
 }
 
+#custom-idle-indicator.active { color: @accent; }
+#custom-idle-indicator.inactive { color: alpha(@foreground, 0.55); }
+#custom-idle-indicator:hover {
+    background-color: alpha(@accent, 0.14);
+    border-radius: 12px;
+}
+
 #custom-controlcenter {
     font-size: 15px;
     margin: 0 4px 0 8px;

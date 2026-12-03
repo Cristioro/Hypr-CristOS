@@ -5,6 +5,6 @@ M.mainMod = "SUPER"
 M.terminal = "foot"
 M.editor = "nvim"
 M.browser = "zen-browser"
-M.fileManager = "nautilus"
+M.fileManager = "ski"
 
 return M

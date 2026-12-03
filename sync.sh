@@ -87,6 +87,10 @@ sync_dir() {
 
 sync_file() {
   local rel="$1" src="$HOME/$1" dst="$ROOT/Dotsfile/$1"
+  # Algunos helpers se movieron de ~/.local/bin a ~/bin: mismo destino en repo.
+  if [ ! -f "$src" ] && [[ "$rel" == .local/bin/* ]] && [ -f "$HOME/bin/${rel##*/}" ]; then
+    src="$HOME/bin/${rel##*/}"
+  fi
   if [ ! -f "$src" ]; then
     warn "falta $src, se omite"
     return 0

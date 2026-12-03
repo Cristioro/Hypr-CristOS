@@ -33,7 +33,7 @@ case "$bri_max" in ''|*[!0-9]*) bri_max=100 ;; esac
 
 # ------------------------------------------------------------ luz nocturna
 nightlight=false
-[ "$(cat /tmp/hyprsunset_clicked_state 2>/dev/null || echo 0)" = "1" ] && nightlight=true
+[ "$(bash "$HOME/.config/hypr/scripts/nightlight.sh" status 2>/dev/null)" = "on" ] && nightlight=true
 
 # --------------------------------------------------------------- no molestar
 dnd=false

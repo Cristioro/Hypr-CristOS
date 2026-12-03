@@ -256,7 +256,7 @@ system_menu() {
     menu_add "󰈀  Cambiar layout del teclado"             "keyboard_menu"
     menu_add "󰋼  Información del sistema (fastfetch)"    "core system fastfetch"
     menu_add "󰢮  Monitor de recursos (btop)"             "core system btop"
-    menu_add "󰚰  Actualizar sistema (paru -Syu)"         "core system update"
+    menu_add "󰚰  Actualizar sistema"                     "core system update"
     menu_add "󰑓  Reconstruir miniaturas de wallpapers"   "core system thumbs"
     menu_add "󰅖  Volver"                                 "@back"
     menu_run "Atajos y sistema" "$HOSTNAME · $KERNEL"

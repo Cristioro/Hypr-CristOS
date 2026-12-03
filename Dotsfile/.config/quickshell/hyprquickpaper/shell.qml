@@ -65,7 +65,11 @@ PanelWindow {
 
     Persistence {
         id: current_wallpaper
-        path: main.resolveEnvVars(config_file.adapter.cache_path) + '/.current'
+        path: {
+            const cache = img_finder.cache_path.replace(/\/+$/, "");
+            return cache === "" ? "" : cache + "/.current";
+        }
+        onReady: selector.selectCurrentWallpaper()
     }
 
     Selector {
@@ -77,8 +81,7 @@ PanelWindow {
         colors: colors_file.adapter
         selectedIndex: 0
         onSelected: (path, i) => {
-            current_wallpaper.save(path.replace("//", "/"));
-            Quickshell.execDetached(["bash", Quickshell.shellPath("commands.sh"), path.replace(/ /g, "\\ ")]);
+            Quickshell.execDetached(["bash", Quickshell.shellPath("commands.sh"), normalizePath(path)]);
             if (!config.keep_open)
                 Qt.quit();
         }

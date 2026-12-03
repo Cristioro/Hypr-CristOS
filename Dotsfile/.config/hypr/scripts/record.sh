@@ -2,7 +2,8 @@
 # Grabar pantalla con wf-recorder. Uso: record.sh [full|region]
 
 mode="${1:-full}"
-dir="$HOME/Videos/Recordings"
+videos="$(xdg-user-dir VIDEOS 2>/dev/null)"
+dir="${videos:-$HOME/Videos}/Recordings"
 mkdir -p "$dir"
 
 if pgrep -x wf-recorder >/dev/null; then
