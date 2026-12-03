@@ -13,7 +13,7 @@
   "modules-right": [
     "group/tray-expander",
     "group/ctl",
-    "clock",
+    "clock"
   ],
   "hyprland/workspaces": {
     "on-click": "activate",
@@ -157,16 +157,16 @@
 		"mopidy": "",
 		"mpv": "󰐹",
 		"spotify": "󰎆",
-		"vlc": "󰕼",
+		"vlc": "󰕼"
 	},
 	"status-icons": {
 		"paused": "",
 		"playing": "",
-		"stopped": "",
+		"stopped": ""
 	},
 	"dynamic-order": ["artist", "title"],
 	"ignored-players": ["firefox", "zen"],
-	"max-length": 40,
+	"max-length": 40
  },
   "custom/separator#blank": {
 	  "format": " ",
@@ -232,12 +232,12 @@
     "network",
     "pulseaudio",
     "cpu",
-    "battery",
+    "battery"
 	]
 },
 
   "custom/bt": {
-    "format": "",
+    "format": ""
   }
   	
-},
+}
