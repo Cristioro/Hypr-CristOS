@@ -10,6 +10,9 @@
 .idea/
 .vscode/
 
+niri.code-workspace
+repomix-output.xml
+
 # Logs / runtime de Hyprland
 hyprland.log
 hyprland.sock

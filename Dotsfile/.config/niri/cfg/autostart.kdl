@@ -1,0 +1,5 @@
+// ────────────── Startup Applications ──────────────
+
+    spawn-sh-at-startup "~/.config/hypr/scripts/session-start.sh"
+
+    // HyprCrist - Niri

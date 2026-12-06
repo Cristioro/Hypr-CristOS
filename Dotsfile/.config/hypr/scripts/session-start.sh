@@ -58,6 +58,9 @@ done
 # tocamos nada, para no meter waybar/mako/hypridle en el otro escritorio.
 case "${XDG_CURRENT_DESKTOP:-}" in
   *[Hh]yprland*) ;;
+  # un hardcodeo ahi leve... OBVIO NO ES LEVE, QUITEN ESO POR FAVOR
+  # LLAMEN A LA POLICIA, ME ESTAN MAATANDOOOOOOO
+  *[Nn]iri*) ;;
   *) [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || exit 0 ;;
 esac
 
