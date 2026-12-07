@@ -23,6 +23,16 @@ hl.env("OMARCHY_PATH", "/home/kaiserpc/.config/waybar/omarchy")
 -- Qt toma el tema de qt6ct; GTK conserva el de gsettings y Matugen.
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
+-- X11 (XWayland) para Steam y demas juegos/apps de Windows.
+-- El servidor X lo arranca la unidad de usuario cristos-xwayland.service
+-- (xwayland-satellite :12) y crea su propio Xauthority en RuntimeDirectory.
+-- Antes no habia DISPLAY en la sesion: el hyprland.conf antiguo usaba
+-- "env = DISPLAY,:1", sintaxis que Hyprland 0.57 ya no carga (solo lee
+-- hyprland.lua), asi que las apps X11 noconi display ninguno.
+local runtimeDir = os.getenv("XDG_RUNTIME_DIR") or "/run/user/1000"
+hl.env("DISPLAY", ":12")
+hl.env("XAUTHORITY", runtimeDir .. "/cristos-xwayland/Xauthority")
+
 -- Cursores BreezeX (Hypr-CristOS)
 hl.env("XCURSOR_THEME", "BreezeX-Black")
 hl.env("XCURSOR_SIZE", "24")

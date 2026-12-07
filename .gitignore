@@ -13,3 +13,6 @@
 # Logs / runtime de Hyprland
 hyprland.log
 hyprland.sock
+
+# Compilación Rust
+**/target/

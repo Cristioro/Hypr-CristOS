@@ -34,6 +34,11 @@ DIRS=(
   ".config/rofi"
   ".config/swayosd"
   ".config/matugen/templates"
+  ".config/cristos-notifyd"
+  ".config/cristos-cc-rust"
+  ".config/cristos-launcher-rust"
+  ".config/cristos-power-rust"
+  ".config/cristos-wallpaper-rust"
 )
 
 # Archivos individuales.
@@ -69,7 +74,8 @@ sync_dir() {
     --exclude='*.bak*' --exclude='*.orig' --exclude='*.rej'
     --exclude='.theme' --exclude='.theme-backup*' --exclude='.bar-mode*'
     --exclude='"put this*'
-    --exclude='.waybar.log*')
+    --exclude='.waybar.log*'
+    --exclude='target')
   (( DRY )) || opts+=()
   if (( DRY )); then
     info "── dir: $rel (dry-run)"

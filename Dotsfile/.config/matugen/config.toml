@@ -92,7 +92,12 @@ input_path = '~/.config/matugen/templates/gtk-colors.css'
 output_path = '~/.config/gtk-4.0/colors.css'
 post_hook = '~/.config/matugen/hooks/gtk-mode.sh'
 
-# Centro de control rápido (quickshell) — mismos colores Material You
+# Paleta compartida del panel y las notificaciones en Rust.
+[templates.cristos_rust]
+input_path = "~/.config/matugen/templates/cristos-settings.json"
+output_path = "~/.config/cristos/theme/colors.json"
+
+# Compatibilidad con el panel rápido QML.
 [templates.cristos_cc]
 input_path = "~/.config/matugen/templates/cristos-settings.json"
 output_path = "~/.config/quickshell/cristos-cc/colors.json"

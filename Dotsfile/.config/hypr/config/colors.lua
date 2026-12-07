@@ -6,105 +6,105 @@ local M = {}
 
 -- Paleta generada por matugen
 
-M.background = "0xff111318"
+M.background = "0xff1a110f"
 
 M.error = "0xffffb4ab"
 
 M.error_container = "0xff93000a"
 
-M.inverse_on_surface = "0xff2e3035"
+M.inverse_on_surface = "0xff392e2c"
 
-M.inverse_primary = "0xff3d5f90"
+M.inverse_primary = "0xff904b3b"
 
-M.inverse_surface = "0xffe1e2e9"
+M.inverse_surface = "0xfff1dfdb"
 
-M.on_background = "0xffe1e2e9"
+M.on_background = "0xfff1dfdb"
 
 M.on_error = "0xff690005"
 
 M.on_error_container = "0xffffdad6"
 
-M.on_primary = "0xff01315e"
+M.on_primary = "0xff561f12"
 
-M.on_primary_container = "0xffd5e3ff"
+M.on_primary_container = "0xffffdad2"
 
-M.on_primary_fixed = "0xff001c3b"
+M.on_primary_fixed = "0xff3a0a02"
 
-M.on_primary_fixed_variant = "0xff224876"
+M.on_primary_fixed_variant = "0xff733426"
 
-M.on_secondary = "0xff273141"
+M.on_secondary = "0xff442a23"
 
-M.on_secondary_container = "0xffd8e3f8"
+M.on_secondary_container = "0xffffdad2"
 
-M.on_secondary_fixed = "0xff121c2b"
+M.on_secondary_fixed = "0xff2c1510"
 
-M.on_secondary_fixed_variant = "0xff3d4758"
+M.on_secondary_fixed_variant = "0xff5d3f39"
 
-M.on_surface = "0xffe1e2e9"
+M.on_surface = "0xfff1dfdb"
 
-M.on_surface_variant = "0xffc3c6cf"
+M.on_surface_variant = "0xffd8c2bd"
 
-M.on_tertiary = "0xff3d2846"
+M.on_tertiary = "0xff3c2f04"
 
-M.on_tertiary_container = "0xfff7d8ff"
+M.on_tertiary_container = "0xfff8e1a6"
 
-M.on_tertiary_fixed = "0xff271430"
+M.on_tertiary_fixed = "0xff241a00"
 
-M.on_tertiary_fixed_variant = "0xff553f5d"
+M.on_tertiary_fixed_variant = "0xff544519"
 
-M.outline = "0xff8d9199"
+M.outline = "0xffa08c88"
 
-M.outline_variant = "0xff43474e"
+M.outline_variant = "0xff534340"
 
-M.primary = "0xffa6c8ff"
+M.primary = "0xffffb4a3"
 
-M.primary_container = "0xff224876"
+M.primary_container = "0xff733426"
 
-M.primary_fixed = "0xffd5e3ff"
+M.primary_fixed = "0xffffdad2"
 
-M.primary_fixed_dim = "0xffa6c8ff"
+M.primary_fixed_dim = "0xffffb4a3"
 
 M.scrim = "0xff000000"
 
-M.secondary = "0xffbcc7dc"
+M.secondary = "0xffe7bdb4"
 
-M.secondary_container = "0xff3d4758"
+M.secondary_container = "0xff5d3f39"
 
-M.secondary_fixed = "0xffd8e3f8"
+M.secondary_fixed = "0xffffdad2"
 
-M.secondary_fixed_dim = "0xffbcc7dc"
+M.secondary_fixed_dim = "0xffe7bdb4"
 
 M.shadow = "0xff000000"
 
-M.source_color = "0xff385b8b"
+M.source_color = "0xffbe9288"
 
-M.surface = "0xff111318"
+M.surface = "0xff1a110f"
 
-M.surface_bright = "0xff37393e"
+M.surface_bright = "0xff423734"
 
-M.surface_container = "0xff1d2024"
+M.surface_container = "0xff271d1b"
 
-M.surface_container_high = "0xff282a2f"
+M.surface_container_high = "0xff322825"
 
-M.surface_container_highest = "0xff32353a"
+M.surface_container_highest = "0xff3d3230"
 
-M.surface_container_low = "0xff191c20"
+M.surface_container_low = "0xff231917"
 
-M.surface_container_lowest = "0xff0c0e13"
+M.surface_container_lowest = "0xff140c0a"
 
-M.surface_dim = "0xff111318"
+M.surface_dim = "0xff1a110f"
 
-M.surface_tint = "0xffa6c8ff"
+M.surface_tint = "0xffffb4a3"
 
-M.surface_variant = "0xff43474e"
+M.surface_variant = "0xff534340"
 
-M.tertiary = "0xffdabde2"
+M.tertiary = "0xffdbc58c"
 
-M.tertiary_container = "0xff553f5d"
+M.tertiary_container = "0xff544519"
 
-M.tertiary_fixed = "0xfff7d8ff"
+M.tertiary_fixed = "0xfff8e1a6"
 
-M.tertiary_fixed_dim = "0xffdabde2"
+M.tertiary_fixed_dim = "0xffdbc58c"
 
 
 -- Helpers para bordes

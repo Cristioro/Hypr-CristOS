@@ -127,6 +127,29 @@ Flickable {
 
         Card {
             theme: page.theme
+            title: "Puntero"
+
+            ActionRow {
+                theme: page.theme
+                glyph: "󰍽"
+                label: "Tema de cursor"
+                value: page.core.cursorTheme
+                onClicked: page.core.runExternal(["cursor", "picker"])
+            }
+
+            SliderRow {
+                theme: page.theme
+                label: "Tamaño"
+                from: 16
+                to: 48
+                step: 2
+                value: page.core.cursorSize
+                onReleased: (v) => page.core.run(["cursor", "size", String(v)])
+            }
+        }
+
+        Card {
+            theme: page.theme
             title: "Reloj"
 
             ChipFlow {

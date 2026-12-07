@@ -1,0 +1,66 @@
+.launcher-window,
+.launcher-window .launcher-backdrop,
+.launcher-window .launcher-backdrop:hover,
+.launcher-window .launcher-backdrop:active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.launcher-panel {
+    color: @launcher_fg;
+    font-family: "CaskaydiaCove Nerd Font Propo";
+    font-size: 12px;
+    padding: 23px;
+    border: 1px solid alpha(@launcher_accent, .28);
+    border-radius: 24px;
+    background: alpha(@launcher_bg, .70);
+}
+
+.launcher-title { font-size: 21px; font-weight: bold; }
+.launcher-hint, .launcher-empty { color: @launcher_muted; }
+.launcher-empty { font-size: 15px; }
+
+.launcher-searchbar {
+    min-height: 52px;
+    padding: 0 17px;
+    border: 1px solid alpha(@launcher_accent, .32);
+    border-radius: 16px;
+    background: alpha(@launcher_fg, .08);
+}
+
+.launcher-magnifier { color: @launcher_accent; font-size: 26px; }
+.launcher-searchbar entry,
+.launcher-searchbar entry:focus {
+    min-height: 0;
+    padding: 0;
+    color: @launcher_fg;
+    caret-color: @launcher_fg;
+    font-size: 16px;
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+.launcher-searchbar entry placeholder { color: @launcher_muted; }
+
+.launcher-grid, .launcher-grid > child, .launcher-grid > child:hover,
+.launcher-grid > child:selected, .launcher-grid > child:selected:hover {
+    background: transparent;
+    color: @launcher_fg;
+    box-shadow: none;
+    border: none;
+    outline: none;
+}
+.launcher-grid > child { padding: 4px; }
+.launcher-grid > child box { margin: 0; border-spacing: 0; }
+.launcher-tile {
+    min-height: 104px;
+    padding: 0 4px;
+    border-radius: 16px;
+}
+.launcher-grid > child:hover .launcher-tile { background: alpha(@launcher_fg, .08); }
+.launcher-grid > child:selected .launcher-tile { background: alpha(@launcher_accent, .19); }
+.launcher-app-name { font-size: 12px; }
+.launcher-panel scrollbar { background: transparent; }
+.launcher-panel scrollbar slider { background: alpha(@launcher_muted, .30); }

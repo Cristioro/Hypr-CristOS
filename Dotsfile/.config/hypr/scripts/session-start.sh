@@ -200,8 +200,8 @@ if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
   )
 fi
 
-# El servicio sustituye Mako solo si es su propietario y lo recupera si falla.
-if ! have quickshell || ! systemctl --user start cristos-notifications.service >/dev/null 2>&1; then
+# El servicio registra las notificaciones si el nombre D-Bus está libre.
+if ! systemctl --user start cristos-notifications.service >/dev/null 2>&1; then
   start_once mako mako
 fi
 

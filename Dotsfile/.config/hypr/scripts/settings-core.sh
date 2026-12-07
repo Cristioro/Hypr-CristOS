@@ -28,10 +28,7 @@ notify() {
 }
 
 current_wall() {
-    local w
-    w="$(cat "$HOME/.cache/quickshell/hyprquickpaper/.current" 2>/dev/null)"
-    [ -n "$w" ] && [ -f "$w" ] || w="$DEFAULT_WALL"
-    printf '%s' "$w"
+    "$HYPR_DIR/scripts/wallpaper-backend.sh" current 2>/dev/null || printf '%s' "$DEFAULT_WALL"
 }
 
 dnd_state() {
@@ -58,6 +55,19 @@ bar_theme_list_json() {
     "$WAYBAR_DIR/bar-switch.sh" list 2>/dev/null \
         | sed 's/^● //; s/^  //' \
         | jq -R -s 'split("\n") | map(select(length > 0))'
+}
+
+cursor_current() {
+    "$HYPR_DIR/scripts/cursor-select.sh" current 2>/dev/null || echo "BreezeX-Black"
+}
+
+cursor_size() {
+    "$HYPR_DIR/scripts/cursor-select.sh" size 2>/dev/null || echo 24
+}
+
+cursor_list_json() {
+    "$HYPR_DIR/scripts/cursor-select.sh" json 2>/dev/null \
+        | jq '.themes' 2>/dev/null || echo '[]'
 }
 
 bar_mode_current() {
@@ -108,6 +118,8 @@ WALL=$(current_wall)
 WALL_NAME=$(basename "$(current_wall)")
 BAR_THEME=$(bar_theme_current)
 BAR_MODE=$(bar_mode_current)
+CURSOR_THEME=$(cursor_current)
+CURSOR_SIZE=$(cursor_size)
 CLOCK_LABEL=$(clock_label)
 NIGHTLIGHT=$(nightlight_state)
 TRANSPARENCY_WAYBAR=$(transparency_level WAYBAR 70)
@@ -141,6 +153,7 @@ print_state_json() {
         --arg wallName "$(basename "$(current_wall)")" \
         --arg barTheme "$(bar_theme_current)" \
         --arg barMode "$(bar_mode_current)" \
+        --arg cursorTheme "$(cursor_current)" \
         --arg clockLabel "$(clock_label)" \
         --arg nightlight "$(nightlight_state)" \
         --arg networkState "$(network_state)" \
@@ -148,6 +161,8 @@ print_state_json() {
         --arg kernel "$(uname -r)" \
         --argjson transparencyWaybar "$(transparency_level WAYBAR 70)" \
         --argjson transparencyRofi "$(transparency_level ROFI 15)" \
+        --argjson cursorSize "$(cursor_size)" \
+        --argjson cursorThemes "$(cursor_list_json)" \
         --argjson barThemes "$(bar_theme_list_json)" \
         '{
             mode: $mode,
@@ -159,6 +174,9 @@ print_state_json() {
             wallName: $wallName,
             barTheme: $barTheme,
             barMode: $barMode,
+            cursorTheme: $cursorTheme,
+            cursorSize: $cursorSize,
+            cursorThemes: $cursorThemes,
             clockLabel: $clockLabel,
             nightlight: $nightlight,
             transparencyWaybar: $transparencyWaybar,
@@ -216,6 +234,18 @@ bar_action() {
     esac
 }
 
+# ------------------------------------------------------------------- cursor
+cursor_action() {
+    case "${1:-picker}" in
+        picker) setsid -f "$HYPR_DIR/scripts/cursor-select.sh" pick ;;
+        set) "$HYPR_DIR/scripts/cursor-select.sh" set "${2:-}" "${3:-}" ;;
+        size) "$HYPR_DIR/scripts/cursor-select.sh" set "$(cursor_current)" "${2:-}" ;;
+        list) "$HYPR_DIR/scripts/cursor-select.sh" list ;;
+        current) cursor_current ;;
+        *) echo "uso: cursor <picker|set TEMA [TAMAÑO]|size N|list|current>" >&2; return 1 ;;
+    esac
+}
+
 # ------------------------------------------------------------------- reloj
 clock_action() {
     case "${1:-}" in
@@ -261,7 +291,7 @@ display_action() {
 # ------------------------------------------------------------------- audio
 audio_action() {
     case "${1:-}" in
-        output) quickshell ipc -c cristos-cc call notifications mixer ;;
+        output) setsid -f -- "${CRISTOS_CC_BIN:-$HOME/.local/bin/cristos-cc-rust}" --tab audio ;;
         mixer) setsid -f pavucontrol ;;
         up) swayosd-client --output-volume raise ;;
         down) swayosd-client --output-volume lower ;;
@@ -322,7 +352,7 @@ system_action() {
         fastfetch) setsid -f foot -e sh -c 'fastfetch; echo; read -rp "Enter para cerrar..."' ;;
         btop) setsid -f foot -e btop ;;
         update) setsid -f "$HYPR_DIR/scripts/system-update.sh" open ;;
-        thumbs) bash "$HOME/.config/quickshell/hyprquickpaper/cache.sh" "$HOME/.config/quickshell/hyprquickpaper" >/dev/null 2>&1 ;;
+        thumbs) "$HYPR_DIR/scripts/wallpaper-backend.sh" thumbnails >/dev/null ;;
         *) echo "uso: system <keybinds|fastfetch|btop|update|thumbs>" >&2; return 1 ;;
     esac
 }
@@ -341,7 +371,7 @@ session_action() {
 
 wallpaper_action() {
     case "${1:-picker}" in
-        picker) setsid -f quickshell -c hyprquickpaper ;;
+        picker) setsid -f "$HYPR_DIR/scripts/wallpaper-picker.sh" ;;
         *) echo "uso: wallpaper [picker]" >&2; return 1 ;;
     esac
 }
@@ -359,8 +389,9 @@ ESTADO
   state                     imprime todas las claves como CLAVE=valor (shell)
   get <clave>               imprime una clave (MODE, SCHEME_NAME, DND, VOLUME,
                             CAFFEINE, WALL, WALL_NAME, BAR_THEME, BAR_MODE,
-                            CLOCK_LABEL, NIGHTLIGHT, TRANSPARENCY_WAYBAR,
-                            TRANSPARENCY_ROFI, NETWORK_STATE, HOSTNAME, KERNEL)
+                            CURSOR_THEME, CURSOR_SIZE, CLOCK_LABEL, NIGHTLIGHT,
+                            TRANSPARENCY_WAYBAR, TRANSPARENCY_ROFI,
+                            NETWORK_STATE, HOSTNAME, KERNEL)
 
 ACCIONES
   theme mode <dark|light>   guarda el modo y regenera el tema
@@ -371,6 +402,10 @@ ACCIONES
   bar theme <nombre>        aplica un tema de barra
   bar theme-restore         restaura la barra original
   bar theme-list            lista los temas de barra (● = activo)
+  cursor picker             abre el selector de temas de puntero
+  cursor set <tema> [px]    aplica un tema de puntero (y tamaño opcional)
+  cursor size <px>          cambia el tamaño del puntero
+  cursor list               lista los temas de puntero instalados
   clock preset <preset>     aplica un preset de hora y notifica
   clock set <formato>       aplica un formato strftime y notifica
   transparency <t> <nivel>  t = waybar|rofi|both, nivel = 0-95
@@ -401,6 +436,7 @@ case "$cmd" in
         esac
         ;;
     bar) bar_action "$@" ;;
+    cursor) cursor_action "$@" ;;
     clock) clock_action "$@" ;;
     transparency) transparency_action "$@" ;;
     display) display_action "$@" ;;

@@ -1,0 +1,264 @@
+.cristos-window,
+.cristos-window .dismiss-area {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.cristos-panel {
+    background: color-mix(in srgb, var(--cc-background) 91%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cc-primary) 30%, transparent);
+    border-radius: 22px;
+    padding: 19px;
+    color: var(--cc-onSurface);
+    font: 13px "Noto Sans";
+}
+
+.cristos-panel label { color: var(--cc-onSurface); }
+.cristos-panel .title { font-size: 19px; font-weight: 700; }
+.cristos-panel .muted { color: var(--cc-onSurfaceVariant); font-size: 11px; }
+.cristos-panel .strong { font-weight: 700; }
+.cristos-panel .accent { color: var(--cc-primary); }
+.cristos-panel .glyph { font: 18px "CaskaydiaCove Nerd Font Propo"; }
+.cristos-panel .arrow { color: var(--cc-onSurfaceVariant); font-size: 17px; }
+.cristos-panel .notice { color: var(--cc-onSurfaceVariant); font-size: 11px; }
+
+.cristos-panel button {
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    font-weight: 400;
+    padding: 0;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.cristos-panel button:hover { background: var(--cc-surfaceHigh); }
+.cristos-panel button:focus-visible { outline-color: var(--cc-primary); }
+.cristos-panel .close { border-radius: 12px; min-width: 34px; min-height: 34px; }
+.cristos-panel .close label { color: var(--cc-onSurfaceVariant); font-size: 15px; }
+
+.cc-tabs {
+    background: color-mix(in srgb, var(--cc-onSurface) 7%, transparent);
+    border-radius: 14px;
+    padding: 4px;
+}
+
+.cristos-panel .tab { min-height: 32px; border-radius: 11px; font-size: 12px; }
+.cristos-panel .tab label { color: var(--cc-onSurfaceVariant); }
+.cristos-panel .tab.active { background: var(--cc-primaryContainer); }
+.cristos-panel .tab.active label { color: var(--cc-onPrimaryContainer); font-weight: 700; }
+
+.cristos-panel .tile,
+.cristos-panel .pill,
+.cristos-panel .settings-link { border-radius: 14px; min-height: 52px; }
+
+.cristos-panel .tile {
+    background: color-mix(in srgb, var(--cc-surface) 65%, transparent);
+    border-color: color-mix(in srgb, var(--cc-outlineVariant) 55%, transparent);
+    padding: 0 11px;
+}
+
+.cristos-panel .tile:hover { background: color-mix(in srgb, var(--cc-primary) 12%, transparent); }
+.cristos-panel .pill { border-color: var(--cc-outlineVariant); }
+.cristos-panel .pill:checked {
+    background: color-mix(in srgb, var(--cc-primary) 20%, transparent);
+    border-color: color-mix(in srgb, var(--cc-primary) 55%, transparent);
+}
+.cristos-panel .pill:checked .glyph { color: var(--cc-primary); }
+.cristos-panel .pill .muted { font-size: 10px; }
+
+.cc-sliders {
+    padding: 14px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--cc-surface) 75%, transparent);
+}
+
+.cristos-panel scale { padding: 8px 0; }
+.cristos-panel scale trough {
+    min-height: 6px;
+    border: none;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--cc-onSurface) 18%, transparent);
+}
+
+.cristos-panel scale highlight,
+.cristos-panel scale slider {
+    background: var(--cc-primary);
+    border-radius: 99px;
+    box-shadow: none;
+}
+
+.cristos-panel scale slider {
+    min-width: 10px;
+    min-height: 10px;
+    margin: -4px;
+    border: 2px solid var(--cc-background);
+}
+
+.cristos-panel scale:disabled { opacity: 0.45; }
+
+.cristos-panel .mixer-link,
+.cristos-panel .settings-link {
+    background: color-mix(in srgb, var(--cc-onSurface) 5%, transparent);
+    padding: 0 12px;
+}
+.cristos-panel .mixer-link { min-height: 30px; border-radius: 9px; font-size: 11px; }
+.cristos-panel .settings-link { min-height: 46px; }
+.cristos-panel .mixer-link:hover,
+.cristos-panel .settings-link:hover { background: var(--cc-surfaceHigh); }
+.cristos-panel .mute { border-radius: 9px; min-width: 30px; min-height: 24px; }
+.cristos-panel .mute:checked .glyph { color: var(--cc-primary); }
+
+.cristos-panel .cc-output > button {
+    min-height: 36px;
+    padding: 2px 10px;
+    border: 1px solid color-mix(in srgb, var(--cc-outlineVariant) 80%, transparent);
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--cc-surfaceHigh) 56%, transparent);
+}
+
+.cristos-panel .cc-output > button:hover,
+.cristos-panel .cc-output > button:checked {
+    border-color: color-mix(in srgb, var(--cc-primary) 48%, transparent);
+    background: var(--cc-surfaceHigh);
+}
+
+.cristos-panel .cc-output > button:disabled { opacity: 0.5; }
+.cristos-panel .cc-output .output-name { font-size: 12px; }
+.cristos-panel .cc-output .output-icon {
+    min-width: 24px;
+    min-height: 24px;
+    color: var(--cc-primary);
+    font-size: 15px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--cc-primary) 13%, transparent);
+}
+
+.cristos-panel .cc-output popover > contents {
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--cc-primary) 34%, transparent);
+    background: color-mix(in srgb, var(--cc-surface) 98%, transparent);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--cc-background) 65%, transparent);
+}
+
+.cristos-panel .cc-output popover listview { background: transparent; }
+.cristos-panel .cc-output popover listview > row {
+    border-radius: 9px;
+    margin: 1px 0;
+    padding: 0;
+    background: transparent;
+}
+.cristos-panel .cc-output popover listview > row:hover {
+    background: var(--cc-surfaceHigh);
+}
+.cristos-panel .cc-output popover listview > row:selected {
+    background: var(--cc-primaryContainer);
+}
+.cristos-panel .cc-output popover listview > row:selected .output-name {
+    color: var(--cc-onPrimaryContainer);
+    font-weight: 700;
+}
+.cristos-panel .cc-output .output-option { padding: 6px 9px; }
+.cristos-panel .cc-output .output-check { color: var(--cc-primary); font-weight: 700; }
+
+.cristos-panel .notification-card {
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--cc-outlineVariant) 55%, transparent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--cc-surface) 97%, transparent);
+}
+.cristos-panel .notification-card .accent { font-weight: 700; font-size: 11px; }
+.cristos-panel .notification-body { color: var(--cc-onSurfaceVariant); font-size: 12px; }
+.cristos-panel .notification-dismiss { min-width: 24px; min-height: 24px; border-radius: 8px; }
+.cristos-panel .notification-action,
+.cristos-panel .notification-clear {
+    border-radius: 9px;
+    background: var(--cc-primaryContainer);
+    padding: 4px 10px;
+    font-size: 11px;
+}
+.cristos-panel .notification-action label,
+.cristos-panel .notification-clear label { color: var(--cc-onPrimaryContainer); }
+.cristos-panel .notification-action:hover,
+.cristos-panel .notification-clear:hover { background: var(--cc-surfaceHigh); }
+.cristos-panel .notification-clear:disabled { opacity: 0.45; }
+.cristos-panel .notification-dnd {
+    border: 1px solid var(--cc-outlineVariant);
+    border-radius: 99px;
+    padding: 4px 11px;
+    font-size: 11px;
+}
+.cristos-panel .notification-dnd label { color: var(--cc-onSurfaceVariant); }
+.cristos-panel .notification-dnd:checked {
+    background: color-mix(in srgb, var(--cc-primary) 20%, transparent);
+    border-color: color-mix(in srgb, var(--cc-primary) 55%, transparent);
+}
+.cristos-panel .notification-dnd:checked label {
+    color: var(--cc-primary);
+    font-weight: 700;
+}
+.cristos-panel .notification-dnd:disabled { opacity: 0.45; }
+.cristos-panel .notification-empty { margin-top: 120px; }
+.cristos-panel .notification-empty .glyph { font-size: 32px; }
+
+.settings-window .dismiss-area,
+.settings-window .dismiss-area:hover,
+.settings-window .dismiss-area:active {
+    background: rgb(0 0 0 / 16%);
+}
+
+.settings-panel {
+    padding: 18px;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--cc-background) 92%, transparent);
+}
+
+.settings-sidebar {
+    padding: 14px 11px;
+    border-radius: 17px;
+    background: color-mix(in srgb, var(--cc-surface) 72%, transparent);
+}
+
+.settings-sidebar .title { padding: 0 10px; }
+.settings-panel .settings-kicker {
+    color: var(--cc-primary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0 10px 10px;
+}
+
+.settings-panel .settings-nav {
+    min-height: 37px;
+    padding: 0 10px;
+    border-radius: 10px;
+}
+.settings-panel .settings-nav:checked { background: var(--cc-primaryContainer); }
+.settings-panel .settings-nav:checked label { color: var(--cc-onPrimaryContainer); }
+
+.settings-panel .settings-sections { padding-right: 9px; }
+.settings-panel .settings-card {
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--cc-outlineVariant) 82%, transparent);
+    border-radius: 15px;
+    background: color-mix(in srgb, var(--cc-surface) 76%, transparent);
+}
+.settings-panel .settings-section-title {
+    margin: 2px 8px 6px;
+    color: var(--cc-primary);
+    font-weight: 700;
+}
+.settings-panel .settings-row,
+.settings-panel .settings-confirm { min-height: 34px; padding: 3px 8px; }
+.settings-panel .settings-action { min-height: 32px; padding: 0 8px; border-radius: 9px; }
+.settings-panel .settings-action .glyph { min-width: 0; }
+.settings-panel .settings-button,
+.settings-panel .settings-select > button {
+    border: 1px solid var(--cc-outlineVariant);
+    border-radius: 9px;
+    padding: 4px 9px;
+    min-height: 25px;
+}
+.settings-panel .setting-danger { background: var(--cc-primaryContainer); }
+.settings-panel .setting-danger label { color: var(--cc-onPrimaryContainer); }

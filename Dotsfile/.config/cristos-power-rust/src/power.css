@@ -1,0 +1,53 @@
+.power-window { background: transparent; }
+.power-window .power-backdrop,
+.power-window .power-backdrop:hover,
+.power-window .power-backdrop:active {
+    background: rgba(0, 0, 0, .60);
+    border: none;
+    box-shadow: none;
+}
+
+.power-panel {
+    color: @power_fg;
+    font: 12px "CaskaydiaCove Nerd Font Propo";
+    padding: 27px;
+    border: 1px solid alpha(@power_accent, .30);
+    border-radius: 26px;
+    background: alpha(@power_bg, .92);
+}
+.power-title { font-size: 23px; font-weight: bold; }
+.power-subtitle { font-size: 13px; color: @power_muted; }
+.power-close-hint { color: @power_muted; }
+.power-hint, .power-detail { font-size: 11px; color: @power_muted; }
+.power-icon { font-size: 28px; color: @power_accent; }
+.power-action { font-size: 15px; font-weight: bold; }
+
+.power-panel button {
+    color: @power_fg;
+    min-width: 0;
+    min-height: 0;
+    box-shadow: none;
+    outline: none;
+    padding: 0 5px;
+    background: alpha(@power_surface, .72);
+    border: 1px solid transparent;
+    border-radius: 17px;
+}
+.power-panel .power-card:hover { background: alpha(@power_fg, .10); }
+.power-panel .power-card.selected {
+    background: alpha(@power_accent, .20);
+    border-color: alpha(@power_accent, .65);
+}
+.power-panel .power-card:disabled { opacity: .38; }
+.power-warning { font-size: 40px; color: @power_error; }
+.power-question { font-size: 21px; font-weight: bold; }
+.power-panel .power-choice {
+    background: alpha(@power_surface, .75);
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: bold;
+}
+.power-panel .power-choice.selected {
+    background: alpha(@power_accent, .22);
+    border-color: @power_accent;
+}

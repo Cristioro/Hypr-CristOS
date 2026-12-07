@@ -19,6 +19,9 @@ Item {
         wallName: "",
         barTheme: "actual",
         barMode: "complete",
+        cursorTheme: "BreezeX-Black",
+        cursorSize: 24,
+        cursorThemes: [],
         clockLabel: "24 h",
         nightlight: "off",
         transparencyWaybar: 70,
@@ -37,6 +40,9 @@ Item {
     readonly property string wallName: state.wallName ?? ""
     readonly property string barTheme: state.barTheme ?? "actual"
     readonly property string barMode: state.barMode ?? "complete"
+    readonly property string cursorTheme: state.cursorTheme ?? "BreezeX-Black"
+    readonly property int cursorSize: state.cursorSize ?? 24
+    readonly property var cursorThemes: state.cursorThemes ?? []
     readonly property string clockLabel: state.clockLabel ?? "24 h"
     readonly property string nightlight: state.nightlight ?? "off"
     readonly property int transparencyWaybar: state.transparencyWaybar ?? 70

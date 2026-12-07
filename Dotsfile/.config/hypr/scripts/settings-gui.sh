@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# Centro de control gráfico (quickshell).
-# Comportamiento toggle: si ya está abierto, lo cierra; si no, lo abre.
+# Alterna la ventana de Ajustes de CristOS.
 set -u
 
-PATTERN='quickshell.*-c[[:space:]]+cristos-settings'
-
-if pgrep -f "$PATTERN" >/dev/null 2>&1; then
-    pkill -f "$PATTERN" 2>/dev/null || true
-else
-    setsid -f quickshell -n -c cristos-settings >/dev/null 2>&1
-fi
+exec "${CRISTOS_CC_BIN:-$HOME/.local/bin/cristos-cc-rust}" --settings

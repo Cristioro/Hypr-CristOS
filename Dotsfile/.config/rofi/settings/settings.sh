@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Centro de control de Hypr-CristOS — frontend rofi.
 #
-# OBSOLETO: reemplazado por la GUI de quickshell (SUPER + I).
+# OBSOLETO: reemplazado por Ajustes de CristOS (SUPER + I).
 # Se conserva solo como referencia/legado; ya no está enlazado a ningún atajo.
 # La lógica sigue viviendo en ~/.config/hypr/scripts/settings-core.sh.
 #
@@ -286,7 +286,7 @@ main_menu() {
         menu_add "󰂚  Notificaciones  ·  No molestar: $DND"       "notifications_menu"
         menu_add "󰘕  Atajos y sistema"                           "system_menu"
         menu_add "󰐥  Sesión y energía"                           "session_menu"
-        menu_add "󰒓  Abrir ajustes gráficos (GUI)"               "quickshell -n -c cristos-settings"
+        menu_add "󰒓  Abrir ajustes gráficos (GUI)"               '"$HOME/.config/hypr/scripts/settings-gui.sh"'
         menu_add "󰅖  Cerrar"                                     "@close"
 
         menu_run "Centro de control" "$(date '+%A, %d %B · %H:%M')"

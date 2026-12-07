@@ -1,0 +1,59 @@
+.cristos-window {
+    background: transparent;
+}
+
+.cristos-toast {
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--cc-outlineVariant) 55%, transparent);
+    background: color-mix(in srgb, var(--cc-surface) 97%, transparent);
+    color: var(--cc-onSurface);
+    font: 12px "Noto Sans";
+}
+
+.cristos-toast .app {
+    color: var(--cc-primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cristos-toast .app-icon {
+    padding: 4px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--cc-primary) 13%, transparent);
+    color: var(--cc-primary);
+}
+
+.cristos-toast .time,
+.cristos-toast .body {
+    color: var(--cc-onSurfaceVariant);
+}
+
+.cristos-toast .time { font-size: 10px; }
+.cristos-toast .title { font-size: 13px; font-weight: 700; }
+.cristos-toast .body { font-size: 12px; }
+
+.cristos-toast .close {
+    min-width: 24px;
+    min-height: 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    color: var(--cc-onSurfaceVariant);
+}
+
+.cristos-toast .close:hover { background: var(--cc-surfaceHigh); }
+
+.cristos-toast .action {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--cc-primaryContainer);
+    padding: 4px 10px;
+    font-size: 11px;
+    box-shadow: none;
+    color: var(--cc-onPrimaryContainer);
+}
+
+.cristos-toast .action:hover { background: var(--cc-surfaceHigh); }

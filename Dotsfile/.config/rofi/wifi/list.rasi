@@ -95,6 +95,6 @@ element-text {
 /* transparency:managed:start */
 window {
     transparency: "real";
-    background-color: rgba(17, 19, 24, 0.50);
+    background-color: rgba(26, 17, 15, 0.50);
 }
 /* transparency:managed:end */
