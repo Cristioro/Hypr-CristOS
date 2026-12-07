@@ -18,9 +18,6 @@
 }
 
 .cristos-toast .app-icon {
-    padding: 4px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--cc-primary) 13%, transparent);
     color: var(--cc-primary);
 }
 

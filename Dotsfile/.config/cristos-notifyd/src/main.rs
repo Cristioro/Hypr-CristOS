@@ -51,10 +51,14 @@ impl Service {
     fn notify(&mut self, args: &glib::Variant) -> u32 {
         let hints = dbus::parse_hints(&args.child_value(6));
         let icon = args.child_get::<String>(2);
-        let mut input = Incoming {
+        let input = Incoming {
             app: dbus::clean_text(&args.child_get::<String>(0), 200),
             icon: dbus::clean_text(&icon, 400),
             image: dbus::clean_text(hints.image_path.as_deref().unwrap_or_default(), 1_000),
+            desktop_entry: dbus::clean_text(
+                hints.desktop_entry.as_deref().unwrap_or_default(),
+                400,
+            ),
             title: dbus::clean_text(&args.child_get::<String>(3), 4_000),
             body: dbus::clean_text(&args.child_get::<String>(4), 4_000),
             time: now(),
@@ -62,9 +66,6 @@ impl Service {
             replaces_id: args.child_get(1),
             transient: hints.transient,
         };
-        if input.icon.is_empty() {
-            input.icon = dbus::clean_text(hints.desktop_entry.as_deref().unwrap_or_default(), 400);
-        }
         let accepted = self.store.notify(input);
         for id in accepted.evicted {
             self.hide_toast(id);

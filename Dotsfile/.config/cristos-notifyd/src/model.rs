@@ -27,6 +27,8 @@ pub struct Entry {
     pub app: String,
     pub icon: String,
     pub image: String,
+    #[serde(default)]
+    pub desktop_entry: String,
     pub title: String,
     pub body: String,
     pub time: String,
@@ -43,6 +45,7 @@ pub struct Incoming {
     pub app: String,
     pub icon: String,
     pub image: String,
+    pub desktop_entry: String,
     pub title: String,
     pub body: String,
     pub time: String,
@@ -197,6 +200,7 @@ impl Store {
             app: input.app,
             icon: input.icon,
             image: input.image,
+            desktop_entry: input.desktop_entry,
             title: input.title,
             body: input.body,
             time: input.time,
@@ -412,6 +416,17 @@ mod tests {
         assert_eq!(loaded.unread, 1);
         assert!(!loaded.entries()[0].live);
         assert_eq!(loaded.next_id(), 1);
+    }
+
+    #[test]
+    fn state_round_trip_keeps_the_desktop_entry() {
+        let dir = temp_dir("desktop-entry");
+        let mut store = Store::load(dir.clone());
+        let mut input = incoming("con escritorio");
+        input.desktop_entry = "vesktop".into();
+        store.notify(input);
+        store.save().unwrap();
+        assert_eq!(Store::load(dir).entries()[0].desktop_entry, "vesktop");
     }
 
     #[test]

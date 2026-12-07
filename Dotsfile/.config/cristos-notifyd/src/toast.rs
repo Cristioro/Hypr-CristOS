@@ -1,9 +1,12 @@
-use crate::model::{Action, Entry};
-use gtk::{gio, glib, prelude::*};
+use crate::{
+    icon,
+    model::{Action, Entry},
+};
+use gtk::{glib, prelude::*};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::{
     cell::{Cell, RefCell},
-    path::{Path, PathBuf},
+    path::Path,
     rc::Rc,
     time::{Duration, Instant},
 };
@@ -21,25 +24,11 @@ pub fn visible_actions(entry: &Entry) -> Vec<&Action> {
         .collect()
 }
 
-fn local_file(value: &str) -> Option<PathBuf> {
-    let path = if value.starts_with("file://") {
-        gio::File::for_uri(value).path()?
-    } else {
-        Path::new(value).to_owned()
-    };
-    (path.is_absolute() && path.is_file()).then_some(path)
-}
-
-fn icon_for(entry: &Entry, theme: &gtk::IconTheme) -> gtk::Image {
-    if let Some(path) = local_file(&entry.image).or_else(|| local_file(&entry.icon)) {
-        return gtk::Image::from_file(path);
+fn icon_for(entry: &Entry, theme: &gtk::IconTheme) -> Option<gtk::Image> {
+    match icon::resolve(&entry.image, &entry.icon, &entry.desktop_entry, theme)? {
+        icon::Artwork::File(path) => Some(gtk::Image::from_file(path)),
+        icon::Artwork::Icon(name) => Some(gtk::Image::from_icon_name(&name)),
     }
-    let icon = entry.icon.strip_suffix(".desktop").unwrap_or(&entry.icon);
-    gtk::Image::from_icon_name(if !icon.is_empty() && theme.has_icon(icon) {
-        icon
-    } else {
-        "dialog-information-symbolic"
-    })
 }
 
 fn caption(text: &str, class: &str, lines: i32) -> gtk::Label {
@@ -73,10 +62,11 @@ pub fn build_card(
     let card = gtk::Box::new(Vertical, 6);
     card.add_css_class("cristos-toast");
     let header = gtk::Box::new(Horizontal, 8);
-    let picture = icon_for(entry, theme);
-    picture.add_css_class("app-icon");
-    picture.set_pixel_size(16);
-    header.append(&picture);
+    if let Some(picture) = icon_for(entry, theme) {
+        picture.add_css_class("app-icon");
+        picture.set_pixel_size(24);
+        header.append(&picture);
+    }
 
     let app = caption(&entry.app, "app", 1);
     app.set_hexpand(true);
@@ -365,6 +355,24 @@ mod tests {
         }
     }
 
+    fn find_image(widget: &gtk::Widget) -> Option<gtk::Image> {
+        if let Some(image) = widget.downcast_ref::<gtk::Image>() {
+            return Some(image.clone());
+        }
+        let mut child = widget.first_child();
+        while let Some(widget) = child {
+            if let Some(found) = find_image(&widget) {
+                return Some(found);
+            }
+            child = widget.next_sibling();
+        }
+        None
+    }
+
+    fn test_theme() -> gtk::IconTheme {
+        gtk::IconTheme::for_display(&gtk::gdk::Display::default().unwrap())
+    }
+
     fn find_label(widget: &gtk::Widget, name: &str) -> Option<gtk::Label> {
         if let Some(label) = widget.downcast_ref::<gtk::Label>()
             && label.widget_name() == name
@@ -393,6 +401,31 @@ mod tests {
         let label = find_label(card.upcast_ref(), "title").unwrap();
         assert_eq!(label.text(), "<b>Aviso</b>");
         assert!(!label.uses_markup());
+    }
+
+    #[gtk::test]
+    fn card_omits_the_image_when_the_notice_has_no_icon() {
+        let card = build_card(
+            &entry("sin icono"),
+            Rc::new(|_, _| {}),
+            Rc::new(|_| {}),
+            &test_theme(),
+        );
+        assert!(find_image(card.upcast_ref()).is_none());
+    }
+
+    #[gtk::test]
+    fn card_draws_the_resolved_icon_at_twenty_four_pixels() {
+        let mut con_icono = entry("con icono");
+        con_icono.icon = "application-x-executable-symbolic".into();
+        let card = build_card(
+            &con_icono,
+            Rc::new(|_, _| {}),
+            Rc::new(|_| {}),
+            &test_theme(),
+        );
+        let image = find_image(card.upcast_ref()).expect("icono");
+        assert_eq!(image.pixel_size(), 24);
     }
 
     #[test]
