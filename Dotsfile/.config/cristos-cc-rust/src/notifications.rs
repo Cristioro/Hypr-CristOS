@@ -523,22 +523,6 @@ mod tests {
     }
 
     #[gtk::test]
-    fn legacy_desktop_id_resolves_through_the_desktop_file() {
-        let display = gtk::gdk::Display::default().unwrap();
-        let theme = gtk::IconTheme::for_display(&display);
-        let entry = Entry {
-            icon: "vesktop".into(),
-            ..Entry::default()
-        };
-        match artwork::resolve(&entry.image, &entry.icon, &entry.desktop_entry, &theme) {
-            Some(artwork::Artwork::Icon(name)) => {
-                assert_ne!(name, "application-x-executable-symbolic")
-            }
-            other => panic!("se esperaba un icono del tema, llegó {other:?}"),
-        }
-    }
-
-    #[gtk::test]
     fn titles_are_plain_text() {
         let title = notification_text("<b>Aviso</b>", 2, "strong");
         assert_eq!(title.text(), "<b>Aviso</b>");

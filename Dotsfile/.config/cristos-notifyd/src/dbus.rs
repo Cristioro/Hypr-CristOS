@@ -141,6 +141,14 @@ mod tests {
     }
 
     #[test]
+    fn desktop_entry_hint_is_read() {
+        let dict = glib::VariantDict::new(None);
+        dict.insert("desktop-entry", "vesktop");
+        let parsed = parse_hints(&dict.end());
+        assert_eq!(parsed.desktop_entry.as_deref(), Some("vesktop"));
+    }
+
+    #[test]
     fn ignores_malformed_action_pairs() {
         let variant = vec![
             "abrir".to_string(),

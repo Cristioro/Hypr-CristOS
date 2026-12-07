@@ -19,9 +19,13 @@ El demonio Rust solo acepta rutas absolutas en `image-path` y usa
 Para cada aviso, el primero que acierte gana:
 
 1. `image` como archivo local (`file://` o ruta absoluta existente).
-2. `image` como nombre del tema de iconos.
-3. `icon` como archivo local.
+2. `icon` como archivo local.
+3. `image` como nombre del tema de iconos.
 4. `icon` como nombre del tema (sin sufijo `.desktop`).
+
+Ambos archivos locales se comprueban antes que cualquier nombre del tema,
+de modo que una ruta de `icon` gana a un `image` que solo sea nombre del
+tema.
 5. `icon` como id de entrada de escritorio: se busca `<id>.desktop` en
    `$XDG_DATA_HOME/applications` y en cada `$XDG_DATA_DIRS/applications`,
    se lee su `[Desktop Entry] Icon=` y se resuelve como archivo o nombre.

@@ -430,6 +430,14 @@ mod tests {
     }
 
     #[test]
+    fn old_state_without_desktop_entry_loads_with_an_empty_hint() {
+        let dir = temp_dir("estado-viejo");
+        let json = r#"{"version":1,"dnd":false,"unread":0,"entries":[{"id":1,"app":"A","icon":"","image":"","title":"viejo","body":"","time":"20:00"}]}"#;
+        std::fs::write(dir.join("state.json"), json).unwrap();
+        assert_eq!(Store::load(dir).entries()[0].desktop_entry, "");
+    }
+
+    #[test]
     fn transient_entries_are_not_written_to_disk() {
         let dir = temp_dir("transient");
         let mut store = Store::load(dir.clone());

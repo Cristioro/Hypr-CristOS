@@ -23,12 +23,14 @@ fn icon_in_desktop(path: &Path) -> Option<String> {
 fn app_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
     let data_home = env::var_os("XDG_DATA_HOME")
+        .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")));
     if let Some(root) = data_home {
         dirs.push(root.join("applications"));
     }
     let data_dirs = env::var_os("XDG_DATA_DIRS")
+        .filter(|value| !value.is_empty())
         .unwrap_or_else(|| "/usr/local/share:/usr/share".into());
     for root in env::split_paths(&data_dirs) {
         if !root.as_os_str().is_empty() {
@@ -164,7 +166,7 @@ mod tests {
     }
 
     fn temp_file(name: &str) -> PathBuf {
-        let root = temp_dir("archivo");
+        let root = temp_dir(&format!("archivo-{name}"));
         let file = root.join(name);
         fs::write(&file, b"\x89PNG").unwrap();
         file
@@ -233,6 +235,15 @@ mod tests {
             Some(Artwork::Icon(
                 "application-x-executable-symbolic".into()
             ))
+        );
+    }
+
+    #[gtk::test]
+    fn resolve_falls_back_to_the_generic_icon_without_the_theme() {
+        let theme = gtk::IconTheme::new();
+        assert_eq!(
+            resolve("algo", "", "", &theme),
+            Some(Artwork::Icon(GENERIC_ICON.into()))
         );
     }
 }

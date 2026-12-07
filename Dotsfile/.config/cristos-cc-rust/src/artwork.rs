@@ -23,13 +23,15 @@ fn icon_in_desktop(path: &Path) -> Option<String> {
 fn app_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
     let data_home = env::var_os("XDG_DATA_HOME")
+        .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")));
     if let Some(root) = data_home {
         dirs.push(root.join("applications"));
     }
-    let data_dirs =
-        env::var_os("XDG_DATA_DIRS").unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    let data_dirs = env::var_os("XDG_DATA_DIRS")
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "/usr/local/share:/usr/share".into());
     for root in env::split_paths(&data_dirs) {
         if !root.as_os_str().is_empty() {
             dirs.push(root.join("applications"));
@@ -155,7 +157,7 @@ mod tests {
     }
 
     fn temp_file(name: &str) -> PathBuf {
-        let root = temp_dir("archivo");
+        let root = temp_dir(&format!("archivo-{name}"));
         let file = root.join(name);
         fs::write(&file, b"\x89PNG").unwrap();
         file
@@ -174,10 +176,70 @@ mod tests {
             Some(Artwork::File(file.clone()))
         );
         assert_eq!(
+            resolve(&format!("file://{}", file.display()), "", "", &theme),
+            Some(Artwork::File(file.clone()))
+        );
+        assert_eq!(
             resolve("application-x-executable-symbolic", "otro", "", &theme),
             Some(Artwork::Icon(
                 "application-x-executable-symbolic".into()
             ))
+        );
+        let conflicting = temp_file("conflicto.png");
+        assert_eq!(
+            resolve(
+                "application-x-executable-symbolic",
+                &conflicting.to_string_lossy(),
+                "",
+                &theme
+            ),
+            Some(Artwork::File(conflicting))
+        );
+    }
+
+    #[test]
+    fn desktop_icon_accepts_an_absolute_desktop_file() {
+        let root = temp_dir("desktop-ruta");
+        let file = root.join("bar.desktop");
+        fs::write(&file, "[Desktop Entry]\nIcon=bar-real\n").unwrap();
+        assert_eq!(
+            desktop_icon(file.to_str().unwrap()).as_deref(),
+            Some("bar-real")
+        );
+    }
+
+    #[gtk::test]
+    fn resolve_accepts_an_icon_file_from_the_desktop_entry() {
+        let theme = test_theme();
+        let file = temp_file("desktop.png");
+        let lookup = |id: &str| (id == "bar").then(|| file.to_string_lossy().into_owned());
+        assert_eq!(
+            resolve_with("", "bar", "", &theme, lookup),
+            Some(Artwork::File(file))
+        );
+    }
+
+    #[gtk::test]
+    fn legacy_desktop_id_resolves_through_the_desktop_file() {
+        let theme = test_theme();
+        let root = temp_dir("desktop-id");
+        let apps = root.join("applications");
+        fs::create_dir_all(&apps).unwrap();
+        let icon_file = temp_file("desktop-id.png");
+        fs::write(
+            apps.join("cristos-test-app.desktop"),
+            format!(
+                "[Desktop Entry]\nName=CristOS Test\nIcon={}\n",
+                icon_file.display()
+            ),
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_with("", "cristos-test-app", "", &theme, |id| desktop_icon_in(
+                &[apps.clone()],
+                id
+            )),
+            Some(Artwork::File(icon_file))
         );
     }
 
@@ -209,6 +271,15 @@ mod tests {
             Some(Artwork::Icon(
                 "application-x-executable-symbolic".into()
             ))
+        );
+    }
+
+    #[gtk::test]
+    fn resolve_falls_back_to_the_generic_icon_without_the_theme() {
+        let theme = gtk::IconTheme::new();
+        assert_eq!(
+            resolve("algo", "", "", &theme),
+            Some(Artwork::Icon(GENERIC_ICON.into()))
         );
     }
 }
