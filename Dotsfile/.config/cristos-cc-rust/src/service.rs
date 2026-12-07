@@ -19,6 +19,8 @@ pub struct Entry {
     pub app: String,
     pub icon: String,
     pub image: String,
+    #[serde(default)]
+    pub desktop_entry: String,
     pub title: String,
     pub body: String,
     pub time: String,
@@ -107,5 +109,13 @@ mod tests {
         assert!(snapshot.dnd);
         assert_eq!(snapshot.entries[0].id, 4);
         assert!(snapshot.entries[0].live);
+        assert_eq!(snapshot.entries[0].desktop_entry, "");
+    }
+
+    #[test]
+    fn snapshot_keeps_the_desktop_entry_when_present() {
+        let json = r#"{"dnd":false,"entries":[{"id":1,"app":"A","icon":"","image":"","desktop_entry":"vesktop","title":"T","body":"B","time":"20:24"}]}"#;
+        let snapshot: Snapshot = serde_json::from_str(json).unwrap();
+        assert_eq!(snapshot.entries[0].desktop_entry, "vesktop");
     }
 }

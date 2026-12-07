@@ -1,19 +1,13 @@
+use crate::artwork::{self, Artwork};
 use crate::service::{self, Action, Entry, Snapshot};
 use crate::{box_area, button, icon, left, report_error};
-use gtk::{gio, glib, prelude::*};
+use gtk::{glib, prelude::*};
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
-    path::{Path, PathBuf},
     rc::Rc,
     time::Duration,
 };
-
-#[derive(Debug, PartialEq)]
-enum Artwork {
-    File(PathBuf),
-    Icon(String),
-}
 
 #[derive(Clone, Debug)]
 enum Request {
@@ -28,27 +22,6 @@ pub fn visible_actions(entry: &Entry) -> Vec<&Action> {
     } else {
         Vec::new()
     }
-}
-
-fn local_file(value: &str) -> Option<PathBuf> {
-    let path = if value.starts_with("file://") {
-        gio::File::for_uri(value).path()?
-    } else {
-        Path::new(value).to_owned()
-    };
-    (path.is_absolute() && path.is_file()).then_some(path)
-}
-
-fn artwork(image: &str, icon: &str, theme: &gtk::IconTheme) -> Artwork {
-    if let Some(path) = local_file(image).or_else(|| local_file(icon)) {
-        return Artwork::File(path);
-    }
-    let icon = icon.strip_suffix(".desktop").unwrap_or(icon);
-    Artwork::Icon(if !icon.is_empty() && theme.has_icon(icon) {
-        icon.to_owned()
-    } else {
-        "application-x-executable-symbolic".into()
-    })
 }
 
 fn notification_text(text: &str, lines: i32, class: &str) -> gtk::Label {
@@ -124,12 +97,19 @@ impl Notifications {
         let card = box_area(Vertical, 6, "notification-card");
         let header = box_area(Horizontal, 6, "");
         let theme = gtk::IconTheme::for_display(&card.display());
-        let picture = match artwork(&entry.image, &entry.icon, &theme) {
+        if let Some(picture) = artwork::resolve(
+            &entry.image,
+            &entry.icon,
+            &entry.desktop_entry,
+            &theme,
+        )
+        .map(|art| match art {
             Artwork::File(path) => gtk::Image::from_file(path),
             Artwork::Icon(name) => gtk::Image::from_icon_name(&name),
-        };
-        picture.set_pixel_size(24);
-        header.append(&picture);
+        }) {
+            picture.set_pixel_size(24);
+            header.append(&picture);
+        }
         let app = notification_text(&entry.app, 1, "accent");
         app.set_hexpand(true);
         header.append(&app);
@@ -490,6 +470,7 @@ mod tests {
             app: "Aplicación".into(),
             icon: String::new(),
             image: String::new(),
+            desktop_entry: String::new(),
             title: "Aviso".into(),
             body: String::new(),
             time: "20:24".into(),
@@ -530,13 +511,31 @@ mod tests {
         let display = gtk::gdk::Display::default().unwrap();
         let theme = gtk::IconTheme::for_display(&display);
         assert_eq!(
-            artwork("image://quickshell/test", "dialog-information", &theme),
-            Artwork::Icon("dialog-information".into()),
+            artwork::resolve("image://quickshell/test", "dialog-information", "", &theme),
+            Some(artwork::Artwork::Icon("dialog-information".into())),
         );
         assert_eq!(
-            artwork("https://example.invalid/image.png", "", &theme),
-            Artwork::Icon("application-x-executable-symbolic".into()),
+            artwork::resolve("https://example.invalid/image.png", "", "", &theme),
+            Some(artwork::Artwork::Icon(
+                "application-x-executable-symbolic".into()
+            )),
         );
+    }
+
+    #[gtk::test]
+    fn legacy_desktop_id_resolves_through_the_desktop_file() {
+        let display = gtk::gdk::Display::default().unwrap();
+        let theme = gtk::IconTheme::for_display(&display);
+        let entry = Entry {
+            icon: "vesktop".into(),
+            ..Entry::default()
+        };
+        match artwork::resolve(&entry.image, &entry.icon, &entry.desktop_entry, &theme) {
+            Some(artwork::Artwork::Icon(name)) => {
+                assert_ne!(name, "application-x-executable-symbolic")
+            }
+            other => panic!("se esperaba un icono del tema, llegó {other:?}"),
+        }
     }
 
     #[gtk::test]
